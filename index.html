@@ -127,7 +127,7 @@ input,select{background:#111;border-color:#333}
  <label id="l_name"></label><input id="accname" maxlength="24" autocomplete="off">
  <label id="l_broker"></label><div class="grid" id="g_broker"></div>
  <label id="l_acc"></label><div class="grid" id="g_acc"></div>
- <div class="sm"><div><label id="l_dep"></label><input id="dep" type="number" min="1" value="1000"></div>
+ <div class="sm"><div><label id="l_dep"></label><input id="dep" type="number" min="1" value="100"></div>
  <div><label id="l_lev"></label><select id="lev"></select></div></div>
  <div class="mt" id="lev_note" style="margin-top:4px;font-size:12px"></div>
  <label id="l_data"></label><select id="dmode"></select>
@@ -162,7 +162,7 @@ name:"English",sub:"Practice trading with real-time charts. No real money.",star
 disc:"Educational game. Brokers are fictional parodies. Not financial advice.",
 howt:"1) Pick a fictional broker, account type, deposit and leverage. 2) Choose an instrument and timeframe. 3) Press BUY or SELL, set SL/TP. 4) Watch margin level: below the broker's stop-out level your worst trade is force-closed.",
 s_t:"Account setup",broker:"Broker",acc:"Account type",dep:"Deposit (USD)",lev:"Leverage",data:"Price data",
-dm_h:"Hybrid: live feed, auto-fallback to simulation",dm_s:"Simulation only (works anytime)",back:"Back",go:"Open account",
+dm_l:"Live: real-time feed only",dm_lf:"Live feed unavailable (market closed or offline). Try Hybrid or Simulation.",dm_h:"Hybrid: live feed, auto-fallback to simulation",dm_s:"Simulation only (works anytime)",back:"Back",go:"Open account",
 watch:"Market",chart:"Chart",order:"Order",trade:"Trade",hist:"History",stats:"Stats",
 sym:"Symbol",type:"Type",vol:"Volume (lots)",price:"Price",sl:"Stop Loss",tp:"Take Profit",pl:"Profit",
 buy:"BUY",sell:"SELL",close:"Close",closeall:"Close all",bal:"Balance",eq:"Equity",mar:"Margin",free:"Free margin",lvl:"Margin level",
@@ -180,7 +180,7 @@ id:{name:"Bahasa Indonesia",sub:"Latihan trading dengan chart realtime. Tanpa ua
 disc:"Game edukasi. Broker hanyalah parodi fiktif. Bukan saran keuangan.",
 howt:"1) Pilih broker fiktif, tipe akun, deposit, dan leverage. 2) Pilih instrumen dan timeframe. 3) Tekan BUY atau SELL, atur SL/TP. 4) Pantau margin level: di bawah level stop-out broker, posisi paling rugi ditutup paksa.",
 s_t:"Pengaturan akun",broker:"Broker",acc:"Tipe akun",dep:"Deposit (USD)",lev:"Leverage",data:"Data harga",
-dm_h:"Hybrid: data live, otomatis simulasi jika gagal",dm_s:"Simulasi saja (selalu jalan)",back:"Kembali",go:"Buka akun",
+dm_l:"Live: hanya data real-time",dm_lf:"Data live tidak tersedia (pasar tutup/offline). Coba Hybrid atau Simulasi.",dm_h:"Hybrid: data live, otomatis simulasi jika gagal",dm_s:"Simulasi saja (selalu jalan)",back:"Kembali",go:"Buka akun",
 watch:"Pasar",chart:"Chart",order:"Order",trade:"Posisi",hist:"Riwayat",stats:"Statistik",
 sym:"Simbol",type:"Tipe",vol:"Volume (lot)",price:"Harga",sl:"Stop Loss",tp:"Take Profit",pl:"Profit",
 buy:"BUY",sell:"SELL",close:"Tutup",closeall:"Tutup semua",bal:"Saldo",eq:"Ekuitas",mar:"Margin",free:"Margin bebas",lvl:"Margin level",
@@ -270,7 +270,7 @@ async function pollLive(sym){const m=M[sym];try{const q=qOf(await gj(API+m.bq));
  if(!q||q.age>90||q.stale)throw 0;m.fails=0;m.mid=q.mid;m.clock=nowS()+m.toff;tickCandles(m,q.mid,m.clock)}
  catch(e){if(++m.fails>=4){initSim(sym,m.mid);m.retry=nowS()+30}}}
 async function startFeeds(){M.__t=0;
- await Promise.all(INST.map(async i=>{let ok=false;if(S.dmode==="hybrid")ok=await tryLive(i.id);
+ await Promise.all(INST.map(async i=>{let ok=false;if(S.dmode!=="sim")ok=await tryLive(i.id);
   if(!ok){initSim(i.id,(M[i.id]&&M[i.id].mid)||i.base);M[i.id].retry=nowS()+30}}));}
 const fm=u=>S.bro&&ACCS[S.accT].cent?(u*100).toLocaleString("en",{maximumFractionDigits:2,minimumFractionDigits:2})+" USC":(u<0?"-":"")+"$"+Math.abs(u).toLocaleString("en",{maximumFractionDigits:2,minimumFractionDigits:2});
 const effLev0=i=>S.lev===0?(i.unl&&equity()<1000?1e6:Math.min(2000,i.cap)):Math.min(S.lev,i.cap);
@@ -434,13 +434,13 @@ function applyLang(){const L=T;$("b_spd").style.display=S.story?"none":"";if(typ
  $("s_t").textContent=L("s_t");$("l_name").textContent=L("accName");$("accname").placeholder=L("accNameDef");$("l_broker").textContent=L("broker");$("l_acc").textContent=L("acc");$("l_dep").textContent=L("dep");$("l_lev").textContent=L("lev");$("l_data").textContent=L("data");
  $("b_back").textContent=L("back");$("b_go").textContent=L("go");$("b_exit").textContent=L("exit");$("b_lang").textContent="🌐 "+I18N[S.lang].name;
  $("b_ct").textContent=S.ct==="c"?L("candles"):L("line");$("b_spd").textContent=L("speed")+" ×"+S.speed;
- const d=$("dmode"),v=d.value||"hybrid";d.innerHTML='<option value="hybrid">'+L("dm_h")+'</option><option value="sim">'+L("dm_s")+"</option>";d.value=v;
+ const d=$("dmode"),v=d.value||"live";d.innerHTML='<option value="live">🟢 '+L("dm_l")+'</option><option value="sim">🧪 SIM · '+L("dm_s")+'</option><option value="hybrid">🔀 '+L("dm_h")+"</option>";d.value=v;
  document.documentElement.lang=S.lang;renderSetup();if(S.run){mtNav();buildWatch();buildOrder();buildTabs();lastTb=""}}
 function renderSetup(){const b=BROKERS[selB];
  $("g_broker").innerHTML=BROKERS.map((x,k)=>`<div class="opt ${k===selB?"sel":""}" data-b="${k}"><h4><span class="bl">${x.logo||""}</span>${x.n}</h4><small>${x.tag}<br>${T("minDep")} $${x.min} · 1:${x.lev} · ${T("stopout")} ${x.so}%</small></div>`).join("");
  if(!b.accs.includes(selA))selA=b.accs[0];
  $("g_acc").innerHTML=b.accs.map(a=>{const A=ACCS[a],sp=(A.sm*b.sm).toFixed(2);return`<div class="opt ${a===selA?"sel":""}" data-a="${a}"><h4>${ACCN[a]}</h4><small>${T("acc_"+a)}<br>${T("spread")} ×${sp}${A.cm?" · "+T("comm")+" $"+A.cm+"/"+T("lots")+"/side":""}</small></div>`}).join("");
- const lv=[50,100,200,500,1000,2000].filter(x=>x<=b.lev),cv=$("lev").value,cur=cv===""?200:+cv;$("lev").innerHTML=lv.map(x=>`<option value="${x}">1:${x}</option>`).join("")+(b.unl?`<option value="0">1:${T("unl")}</option>`:"");$("lev").value=(lv.includes(cur)||(cur===0&&b.unl))?cur:lv[lv.length-1];$("lev_note").textContent=+$("lev").value===0?T("unlNote"):"";
+ const lv=[50,100,200,500,1000,2000].filter(x=>x<=b.lev),cv=$("lev").value,cur=cv===""?1000:+cv;$("lev").innerHTML=lv.map(x=>`<option value="${x}">1:${x}</option>`).join("")+(b.unl?`<option value="0">1:${T("unl")}</option>`:"");$("lev").value=(lv.includes(cur)||(cur===0&&b.unl))?cur:lv[lv.length-1];$("lev_note").textContent=+$("lev").value===0?T("unlNote"):"";
  $("dep").min=b.min}
 $("g_broker").onclick=e=>{const o=e.target.closest("[data-b]");if(o){selB=+o.dataset.b;renderSetup()}};
 $("lev").onchange=()=>{$("lev_note").textContent=+$("lev").value===0?T("unlNote"):""};
@@ -454,8 +454,8 @@ $("b_spd").onclick=()=>{const a=S.story?[1,2,4,8]:[1,5,20,60];S.speed=a[(a.index
 $("b_exit").onclick=()=>{S.run=false;if(S.story){S.story=null;show("story");renderStory()}else show("menu")};
 $("b_go").onclick=async()=>{const b=BROKERS[selB],dep=+$("dep").value;if(!(dep>=b.min))return toast(T("depositBad")+": $"+b.min);
  Object.assign(S,{story:ST_PEND,paused:false,sprMul:1,accName:$("accname").value.trim()||T("accNameDef"),accNo:String(5000000+Math.floor(Math.random()*4999999)),bro:b,accT:selA,dep,lev:+$("lev").value,dmode:ST_PEND?"sim":$("dmode").value,bal:dep,pos:[],pend:[],hist:[],nid:1,mcOn:false,eqMax:dep,speed:1,sym:"XAUUSD",tf:"M5"});
- VB.n=90;VB.off=0;VB.ys=1;VB.yo=0;VB.dr={};VB.sel=null;show("app");S.run=true;toast("⏳ "+(S.dmode==="hybrid"?"Connecting to live feed…":"…"));
- for(const k in M)delete M[k];applyLang();buildTf();if(S.story){SP=null;storyStart(S.story);ST_PEND=null;toast("📰 "+S.story.tag)}else{await startFeeds();toast(INST.some(i=>M[i.id].mode==="live")?"● LIVE":T("mode_sim"))}
+ VB.n=90;VB.off=0;VB.ys=1;VB.yo=0;VB.dr={};VB.sel=null;show("app");S.run=true;toast("⏳ "+(S.dmode!=="sim"?"Connecting to live feed…":"…"));
+ for(const k in M)delete M[k];applyLang();buildTf();if(S.story){SP=null;storyStart(S.story);ST_PEND=null;toast("📰 "+S.story.tag)}else{await startFeeds();if(S.dmode==="live"&&M.XAUUSD.mode!=="live"){S.run=false;show("setup");toast(T("dm_lf"));return}toast(INST.some(i=>M[i.id].mode==="live")?"● LIVE":T("mode_sim"))}
  buildWatch();buildOrder();buildTabs();loop();};
 function buildTf(){$("tf").innerHTML=Object.keys(TFS).map(t=>`<button data-t="${t}" class="${t===S.tf?"on":""}">${t}</button>`).join("");
 mtNav();if($("mtf"))$("mtf").textContent=S.tf;setNav()}
@@ -521,7 +521,7 @@ function loop(id){if(id===undefined)id=++LID;if(!S.run||id!==LID)return;tickN++;
  for(const i of INST){const m=M[i.id];if(!m)continue;
   if(m.mode==="live"){if(tickN%2===0)pollLive(i.id)}
   else if(m.mode==="story"){storyStep(m,i)}
-  else{simStep(m,i);if(S.dmode==="hybrid"&&m.retry&&nowS()>m.retry&&!m.probing){m.probing=true;m.retry=nowS()+30;tryLive(i.id).finally(()=>m.probing=false)}}}
+  else{simStep(m,i);if(S.dmode!=="sim"&&m.retry&&nowS()>m.retry&&!m.probing){m.probing=true;m.retry=nowS()+30;tryLive(i.id).finally(()=>m.probing=false)}}}
  checkTrade();renderAll();setTimeout(()=>loop(id),500)}
 applyLang();
 document.addEventListener("keydown",e=>{if(!S.run||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==="+")zoom(.89);if(e.key==="-")zoom(1.12)});
