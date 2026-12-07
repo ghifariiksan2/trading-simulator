@@ -1,0 +1,26 @@
+{
+ "id": "/",
+ "name": "Trading Simulator",
+ "short_name": "TradeSim",
+ "description": "MT5-style trading simulator",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#000000",
+ "theme_color": "#000000",
+ "icons": [
+  {
+   "src": "/api/icon?s=192",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "/api/icon?s=512",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
