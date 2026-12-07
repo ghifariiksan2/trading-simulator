@@ -645,7 +645,27 @@ g("pm_o").onclick=()=>{const p=S.pos.find(x=>x.id===cur);if(!p)return hide();con
 let tx=0;const tb=g("tb");
 tb.addEventListener("pointerdown",e=>{if(e.target.closest("[data-c],[data-p],#ca"))tx=Date.now()},true);
 tb.addEventListener("click",e=>{if(Date.now()-tx<600||e.target.closest("[data-c],[data-p],#ca"))return;const r=e.target.closest("[data-m]");if(r)pmOpen(+r.dataset.m)});
-window.pmOpen=pmOpen})();
+window.pmOpen=pmOpen;window.pmX=X})();
+/* tap / drag position lines on the chart */
+(function(){
+let D=null;const X=k=>window.pmX(k);
+const find=P=>{const G=VB.G;if(!G||VB.tool!=="none"||P.x>G.PW||P.y<0||P.y>G.PH)return null;let best=null,bd=17;
+ for(const p of S.pos){if(p.sym!==S.sym)continue;
+  for(const [k,v] of [["sl",p.sl],["tp",p.tp],["open",p.open]]){if(!v)continue;const dd=Math.abs(P.y-G.y(v));if(dd<bd){bd=dd;best={id:p.id,kind:k}}}}
+ return best};
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener("pointerdown",e=>{if(Object.keys(ptr).filter(k=>k!=="d").length>=1)return;const P=pos(e),h=find(P);if(!h)return;
+ const p=S.pos.find(x=>x.id===h.id);D={id:h.id,kind:h.kind,y0:P.y,moved:0,pid:e.pointerId,sl:p.sl,tp:p.tp};
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}e.stopImmediatePropagation();e.preventDefault()},true);
+cv.addEventListener("pointermove",e=>{if(!D||e.pointerId!==D.pid)return;e.stopImmediatePropagation();const P=pos(e);
+ if(!D.moved&&Math.abs(P.y-D.y0)<8)return;D.moved=1;const p=S.pos.find(x=>x.id===D.id);if(!p)return;
+ const dg=inst(p.sym).dg,pr=+pOf(P.y).toFixed(dg),c=cpOf(p),k=D.kind==="open"?((p.dir>0?pr>p.open:pr<p.open)?"tp":"sl"):D.kind;
+ const okv=k==="sl"?(p.dir>0?pr<c:pr>c):(p.dir>0?pr>c:pr<c);if(okv){p[k]=pr;D.last=k}draw()},true);
+const fin=e=>{if(!D||e.pointerId!==D.pid)return;e.stopImmediatePropagation();const d=D;D=null;const p=S.pos.find(x=>x.id===d.id);if(!p)return;
+ if(!d.moved){pmOpen(d.id);return}
+ if(!okSL(p.dir,cpOf(p),p.sl,p.tp)){p.sl=d.sl;p.tp=d.tp;toast(X("sd"))}else toast("SL "+(p.sl||"—")+" · TP "+(p.tp||"—"));
+ lastTb="";renderTb();draw()};
+cv.addEventListener("pointerup",fin,true);cv.addEventListener("pointercancel",fin,true)})();
 
 /* ===== MT5-style mobile skin ===== */
 let mtPrev=0,mtCls="";
