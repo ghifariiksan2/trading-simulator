@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.json"><link rel="icon" href="/api/icon?s=192"><link rel="apple-touch-icon" href="/api/icon?s=192">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Trading Simulator</title>
 <style>
@@ -103,6 +105,7 @@ input,select{background:#111;border-color:#333}
  <h1>TRADING <b>SIMULATOR</b></h1><p id="m_sub"></p>
  <button class="big pri" id="b_start"></button>
  <button class="big" id="b_how"></button>
+ <button class="big" id="b_inst" style="display:none">📲 Install app</button>
  <div style="margin-top:14px"><select id="lang" style="width:auto"></select></div>
  <p class="mt" style="margin-top:30px;font-size:11px;max-width:420px;margin-inline:auto" id="m_disc"></p>
 </div>
@@ -553,4 +556,11 @@ function mtClose(){$("mdr").classList.remove("show");$("mdo").classList.remove("
  $("mq_b").onclick=()=>{if(openPos(S.sym,1,lot(),0,0)){lastTb="";renderTb()}};
  matchMedia("(max-width:820px)").addEventListener("change",()=>{lastTb="";VB.fs=isM()?12:11;if(S.run){mtNav();setNav();renderTb();draw()}});
 })();
+
+/* ===== PWA install ===== */
+let dip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("b_inst").style.display="block"});
+$("b_inst").onclick=async()=>{if(dip){dip.prompt();await dip.userChoice;dip=null;$("b_inst").style.display="none"}};
+addEventListener("appinstalled",()=>{$("b_inst").style.display="none"});
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone){$("b_inst").style.display="block";$("b_inst").onclick=()=>toast("iPhone: Share \u2192 Add to Home Screen")}
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 </script></body></html>
