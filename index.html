@@ -607,6 +607,7 @@ function renderStory(){const L=S.lang==="id"?"id":"en",c=$("st_c");
  `<p class="mt" style="font-size:12px">${ST("note")}</p><button id="st_back" class="big">${ST("back")}</button>`;
  c.onclick=e=>{const o=e.target.closest("[data-e]");if(o){ST_PEND=EVENTS.find(x=>x.id===o.dataset.e);show("setup")}};$("st_back").onclick=()=>show("menu")}
 $("b_story").onclick=()=>{renderStory();show("story")};
+storyLabel();
 
 /* ===== MT5-style mobile skin ===== */
 let mtPrev=0,mtCls="";
