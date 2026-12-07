@@ -583,14 +583,21 @@ function storyStep(m,i){if(!SP||SP.paused||SP.done)return;
  S.sprMul=rel>-1&&rel<4?3.5:rel>=4&&rel<12?1.6:1;
  if(SP.k>=SP.path.length){SP.done=true;SP.paused=true;storyEnd()}
  updNews();updBar()}
+function storySeek(d){if(!SP)return;const m=M.XAUUSD,tgt=m.clock+d;
+ if(d<0){m.cand={};for(const tf in TFS)m.cand[tf]=[];SP.k=0}
+ while(SP.k<SP.path.length&&SP.path[SP.k].t<=tgt){const q=SP.path[SP.k++];m.mid=q.p;tickCandles(m,q.p,q.t)}
+ if(d<0&&SP.k>0)m.mid=SP.path[SP.k-1].p;
+ m.clock=tgt;SP.done=SP.k>=SP.path.length;if(!SP.done&&$("sdb"))$("sdb").style.display="none";
+ const rel=(m.clock-SP.ev.at)/60;S.sprMul=rel>-1&&rel<4?3.5:rel>=4&&rel<12?1.6:1;updNews();updBar();renderAll();draw()}
 function fmtRel(r){const s=Math.abs(Math.round(r*60)),h=Math.floor(s/3600),mi=Math.floor(s%3600/60),se=s%60;return(r<0?"T-":"T+")+(h?h+":":"")+String(mi).padStart(h?2:1,"0")+":"+String(se).padStart(2,"0")}
-function ensureStoryUI(){if($("sbar"))return;const b=document.createElement("div");b.id="sbar";b.innerHTML='<b id="sb_t"></b><button id="sb_pp"></button><button id="sb_jp"></button><span id="sb_sp"><button data-sp="1">×1</button><button data-sp="2">×2</button><button data-sp="4">×4</button><button data-sp="8">×8</button></span><b id="sb_h" style="color:#fbbf24"></b>';$("app").appendChild(b);
+function ensureStoryUI(){if($("sbar"))return;const b=document.createElement("div");b.id="sbar";b.innerHTML='<b id="sb_t"></b><button id="sb_m"></button><button id="sb_pp"></button><button id="sb_p"></button><button id="sb_jp"></button><span id="sb_sp"><button data-sp="1">×1</button><button data-sp="2">×2</button><button data-sp="4">×4</button><button data-sp="8">×8</button></span><b id="sb_h" style="color:#fbbf24"></b>';$("app").appendChild(b);
  const n=document.createElement("div");n.id="nws";$("app").appendChild(n);const d=document.createElement("div");d.id="sdb";d.innerHTML="<div></div>";document.body.appendChild(d);
+ $("sb_m").onclick=()=>storySeek(-10);$("sb_p").onclick=()=>storySeek(10);
  $("sb_sp").onclick=e=>{const v=+e.target.dataset.sp;if(v){S.speed=v;updBar()}};
  $("sb_pp").onclick=()=>{if(!SP||SP.done)return;SP.paused=!SP.paused;updBar()};
  $("sb_jp").onclick=()=>{if(!SP||SP.done)return;const m=M.XAUUSD,tgt=SP.ev.at-60;while(SP.k<SP.path.length&&SP.path[SP.k].t<=tgt){const q=SP.path[SP.k++];m.mid=q.p;tickCandles(m,q.p,q.t)}m.clock=Math.max(m.clock,tgt);SP.paused=false;updNews();updBar();renderAll()}}
 function updBar(){const b=$("sbar");if(!b)return;b.style.display=S.story&&S.run?"flex":"none";if(!SP)return;const rel=(M.XAUUSD.clock-SP.ev.at)/60;
- $("sb_t").textContent=fmtRel(rel);$("sb_pp").textContent=SP.paused?"▶ "+ST("play"):"⏸ "+ST("pause");$("sb_jp").textContent=ST("jump");[...$("sb_sp").children].forEach(x=>x.style.background=+x.dataset.sp===S.speed?"var(--ac)":"",);[...$("sb_sp").children].forEach(x=>x.style.color=+x.dataset.sp===S.speed?"#000":"");const hm=hmrOn();$("sb_h").textContent=hm?"⚠ HMR 1:"+hm:""}
+ $("sb_t").textContent=fmtRel(rel);$("sb_pp").textContent=SP.paused?"▶ "+ST("play"):"⏸ "+ST("pause");$("sb_jp").textContent=ST("jump");$("sb_m").textContent="−10s";$("sb_p").textContent="+10s";[...$("sb_sp").children].forEach(x=>x.style.background=+x.dataset.sp===S.speed?"var(--ac)":"",);[...$("sb_sp").children].forEach(x=>x.style.color=+x.dataset.sp===S.speed?"#000":"");const hm=hmrOn();$("sb_h").textContent=hm?"⚠ HMR 1:"+hm:""}
 function updNews(){const n=$("nws");if(!n)return;n.style.display=S.story&&S.run&&SP?"block":"none";if(!SP)return;const ev=SP.ev,rel=(M.XAUUSD.clock-ev.at)/60,rl=rel>=0,L=S.lang==="id"?"id":"en";
  n.innerHTML=`<h4>📰 ${ST("news")} · ${ev.name[L]}</h4><table style="width:100%"><tr><th></th><th>${ST("prev")}</th><th>${ST("fc")}</th><th>${ST("act")}</th></tr>`+
  ev.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1].p}</td><td>${r[1].f}</td><td><b>${rl?r[1].a:"?"}</b></td></tr>`).join("")+`</table>`+
