@@ -40,7 +40,7 @@ th{color:var(--mt);font-weight:500;position:sticky;top:0;background:var(--p)}td:
 .wr{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--bd);cursor:pointer}.wr.sel{background:var(--p2)}
 .wr .nm{font-weight:600}.bdg{font-size:9px;padding:1px 4px;border-radius:3px;margin-left:4px;background:#2b3442}.bdg.lv{background:#12452f;color:var(--up)}
 .bs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.bs button{padding:11px;font-weight:700;border:0;color:#fff}
-.sell{background:var(--dn)}.buy{background:var(--up)}
+.sell{background:var(--dn);border-radius:12px}.buy{background:var(--up);border-radius:12px}
 .sm{display:flex;gap:6px}.sm>*{flex:1}
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:2px 10px;padding:6px 8px;border-bottom:1px solid var(--bd)}
 .info span b{color:var(--tx)}
@@ -75,9 +75,9 @@ body{background:#000}
 #mtop button{background:none;border:0;width:46px;height:46px;padding:0;color:#e8e8e8;display:grid;place-items:center;border-radius:10px}
 #mtop button.on{background:#1c1c1c;color:#4d8bff}#mtop #mtf{font-weight:700;font-size:18px;width:auto;padding:0 12px}
 #mtop svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#mqb{display:grid;grid-template-columns:1fr 118px 1fr;height:60px;background:#000;border-top:1px solid #2a2a2a}
-.mqb{border:0;border-radius:0;background:#b4b4b4;color:#fff;text-align:left;padding:3px 10px 0;line-height:1;position:relative;display:block}
-.mqb:hover{border:0}.mqb.up{background:#2962ff}.mqb.dn{background:#e53935}
+#mqb{display:grid;grid-template-columns:1fr 112px 1fr;gap:6px;height:72px;padding:6px 8px;box-sizing:border-box;background:#000;border-top:1px solid #2a2a2a}
+.mqb{border:0;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff26;transition:filter .12s,transform .08s;background:#b4b4b4;color:#fff;text-align:left;padding:3px 10px 0;line-height:1;position:relative;display:block}
+.mqb:hover{border:0}.mqb:active{filter:brightness(1.12);transform:scale(.98)}.mqb.up{background:#2962ff}.mqb.dn{background:#e53935}
 .mqb small{display:block;font-size:11px;font-weight:600;opacity:.95;margin-bottom:2px}
 .mqb .mtp{font-size:19px}.mqb .mtb{font-size:31px;font-weight:600;letter-spacing:-.5px}
 #mq_s{text-align:left}#mq_b{text-align:left}
@@ -499,7 +499,7 @@ $("tb").addEventListener("pointerdown",e=>{const t=e.target;if(t.dataset.c){cons
 function renderTb(){let h="";const d=s=>inst(s).dg;
  if(isM()&&(S.tab==="trade"||S.tab==="hist")){h=mtList(S.tab);if(h!==lastTb){$("tb").innerHTML=h;lastTb=h}return}
  if(S.tab==="trade"){h=`<table><tr><th>${T("sym")}</th><th>${T("type")}</th><th>${T("vol")}</th><th>Open</th><th>${T("price")}</th><th>SL</th><th>TP</th><th>${T("pl")}</th><th><button id="ca" style="padding:1px 6px">${T("closeall")}</button></th></tr>`;
-  for(const p of S.pos){const c=cpOf(p),pl=plOf(p,c);h+=`<tr><td>${p.sym}</td><td class="${p.dir>0?"up":"dn"}">${p.dir>0?"buy":"sell"}</td><td>${p.lots}</td><td>${p.open.toFixed(d(p.sym))}</td><td>${c.toFixed(d(p.sym))}</td><td>${p.sl||""}</td><td>${p.tp||""}</td><td class="${pl>=0?"up":"dn"}">${fm(pl)}</td><td><button data-c="${p.id}" style="padding:1px 8px">✕</button></td></tr>`}
+  for(const p of S.pos){const c=cpOf(p),pl=plOf(p,c);h+=`<tr data-m="${p.id}" style="cursor:pointer"><td>${p.sym}</td><td class="${p.dir>0?"up":"dn"}">${p.dir>0?"buy":"sell"}</td><td>${p.lots}</td><td>${p.open.toFixed(d(p.sym))}</td><td>${c.toFixed(d(p.sym))}</td><td>${p.sl||""}</td><td>${p.tp||""}</td><td class="${pl>=0?"up":"dn"}">${fm(pl)}</td><td><button data-c="${p.id}" style="padding:1px 8px">✕</button></td></tr>`}
   for(const o of S.pend)h+=`<tr><td>${o.sym}</td><td class="mt">${T(o.type)}</td><td>${o.lots}</td><td>${o.px}</td><td></td><td>${o.sl||""}</td><td>${o.tp||""}</td><td></td><td><button data-p="${o.id}" style="padding:1px 8px">✕</button></td></tr>`;
   h+="</table>"+(S.pos.length||S.pend.length?"":`<p class="mt" style="padding:10px">${T("nopos")}</p>`)}
  else if(S.tab==="hist"){h=`<table><tr><th>${T("sym")}</th><th>${T("type")}</th><th>${T("vol")}</th><th>Open</th><th>Close</th><th>${T("pl")}</th><th></th></tr>`;
@@ -620,6 +620,32 @@ function renderStory(){const L=S.lang==="id"?"id":"en",c=$("st_c");
  c.onclick=e=>{const o=e.target.closest("[data-e]");if(o){ST_PEND=EVENTS.find(x=>x.id===o.dataset.e);show("setup")}};$("st_back").onclick=()=>show("menu")}
 $("b_story").onclick=()=>{renderStory();show("story")};
 storyLabel();
+/* modify SL/TP of open positions */
+(function(){
+const TX={en:{t:"Modify position",sl:"Stop Loss",tp:"Take Profit",ok:"Modify",cl:"Close position",cn:"Cancel",cur:"Current",open:"Open",hint:"Leave empty or 0 to remove",sd:"SL / TP not allowed at this price"},
+ id:{t:"Ubah posisi",sl:"Stop Loss",tp:"Take Profit",ok:"Ubah",cl:"Tutup posisi",cn:"Batal",cur:"Sekarang",open:"Open",hint:"Kosongkan atau 0 untuk menghapus",sd:"SL / TP tidak valid di harga ini"}};
+const X=k=>(TX[S.lang]||TX.en)[k];
+const st=document.createElement("style");st.textContent="#pmd{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:120}#pmd.show{display:flex}#pmc{width:min(460px,100%);box-sizing:border-box;background:#1c1c20;color:#fff;border-radius:22px 22px 0 0;padding:18px 16px 22px}@media(min-width:700px){#pmd{align-items:center}#pmc{border-radius:22px}}#pmc h3{margin:0 0 4px;font-size:17px}#pmc .pi{color:#9a9a9a;font-size:13px;margin-bottom:12px;line-height:1.5}#pmc label{display:block;font-size:12px;color:#9a9a9a;margin:10px 0 4px}#pmc input{width:100%;box-sizing:border-box;font-size:20px;padding:10px 12px;border-radius:12px;border:1px solid #3a3a40;background:#101013;color:#fff}#pmc .pb{display:flex;gap:8px;margin-top:16px}#pmc .pb button{flex:1;padding:12px 6px;border-radius:14px;border:0;font-size:15px;font-weight:600;color:#fff;background:#3a3a40}#pmc .pb .g{background:#2962ff}#pmc .pb .r{background:#e53935}#pmc small{display:block;color:#777;margin-top:6px}";
+document.head.appendChild(st);
+const d=document.createElement("div");d.id="pmd";d.innerHTML='<div id="pmc"><h3 id="pm_t"></h3><div class="pi" id="pm_i"></div><label id="pm_ls"></label><input id="pm_sl" inputmode="decimal"><label id="pm_lt"></label><input id="pm_tp" inputmode="decimal"><small id="pm_h"></small><div class="pb"><button id="pm_x"></button><button id="pm_c" class="r"></button><button id="pm_o" class="g"></button></div></div>';document.body.appendChild(d);
+let cur=0;const g=id=>document.getElementById(id);
+function pmOpen(id){const p=S.pos.find(x=>x.id===id);if(!p)return;cur=id;const dg=inst(p.sym).dg,c=cpOf(p);
+ g("pm_t").textContent=X("t")+" · "+p.sym+" "+(p.dir>0?"BUY":"SELL")+" "+p.lots;
+ g("pm_i").innerHTML=X("open")+": <b>"+p.open.toFixed(dg)+"</b> · "+X("cur")+": <b>"+c.toFixed(dg)+"</b>";
+ g("pm_ls").textContent=X("sl");g("pm_lt").textContent=X("tp");g("pm_h").textContent=X("hint");
+ g("pm_sl").value=p.sl?p.sl:"";g("pm_tp").value=p.tp?p.tp:"";g("pm_x").textContent=X("cn");g("pm_c").textContent=X("cl");g("pm_o").textContent=X("ok");
+ d.classList.add("show")}
+const hide=()=>{d.classList.remove("show");cur=0};
+g("pm_x").onclick=hide;d.addEventListener("pointerdown",e=>{if(e.target===d)hide()});
+g("pm_c").onclick=()=>{const p=S.pos.find(x=>x.id===cur);if(p)closePos(p,cpOf(p),"");hide();lastTb="";renderTb();buildTabs()};
+g("pm_o").onclick=()=>{const p=S.pos.find(x=>x.id===cur);if(!p)return hide();const dg=inst(p.sym).dg,rd=v=>{v=parseFloat(String(v).replace(",","."));return v>0?+v.toFixed(dg):0};
+ const sl=rd(g("pm_sl").value),tp=rd(g("pm_tp").value);
+ if(!okSL(p.dir,cpOf(p),sl,tp)){toast(X("sd"));return}
+ p.sl=sl;p.tp=tp;hide();toast("SL "+(sl||"—")+" · TP "+(tp||"—"));lastTb="";renderTb();if(typeof draw==="function")draw()};
+let tx=0;const tb=g("tb");
+tb.addEventListener("pointerdown",e=>{if(e.target.closest("[data-c],[data-p],#ca"))tx=Date.now()},true);
+tb.addEventListener("click",e=>{if(Date.now()-tx<600||e.target.closest("[data-c],[data-p],#ca"))return;const r=e.target.closest("[data-m]");if(r)pmOpen(+r.dataset.m)});
+window.pmOpen=pmOpen})();
 
 /* ===== MT5-style mobile skin ===== */
 let mtPrev=0,mtCls="";
@@ -637,7 +663,7 @@ function mtUpdate(){if(!isM()||!S.run||!M[S.sym])return;const q=quote(S.sym),i=i
 function mtSync(){const on=(id,v)=>$(id)&&$(id).classList.toggle("on",v);on("mx",VB.tool==="cross");const d=$("dtools");on("mdw",!!d&&d.style.display!=="none")}
 function mtList(tab){const d=s=>inst(s).dg;let h="";
  if(tab==="trade"){const fl=floatPL();h=`<div class="ph"><b>${T("trade")}</b><span class="${fl>=0?"bu":"sl"}">${fm(fl)}</span>${S.pos.length?`<button id="ca" class="xb">${T("closeall")}</button>`:""}</div>`;
-  for(const p of S.pos){const c=cpOf(p),pl=plOf(p,c);h+=`<div class="pr"><div><b>${p.sym}, <span class="${p.dir>0?"bu":"sl"}">${p.dir>0?"buy":"sell"} ${p.lots}</span></b><small>${p.open.toFixed(d(p.sym))} → ${c.toFixed(d(p.sym))}</small></div><div class="pl ${pl>=0?"bu":"sl"}">${fm(pl)}</div><button class="xb" data-c="${p.id}">✕</button></div>`}
+  for(const p of S.pos){const c=cpOf(p),pl=plOf(p,c);h+=`<div class="pr" data-m="${p.id}" style="cursor:pointer"><div><b>${p.sym}, <span class="${p.dir>0?"bu":"sl"}">${p.dir>0?"buy":"sell"} ${p.lots}</span></b><small>${p.open.toFixed(d(p.sym))} → ${c.toFixed(d(p.sym))}</small><small>SL ${p.sl||"—"} · TP ${p.tp||"—"} ✎</small></div><div class="pl ${pl>=0?"bu":"sl"}">${fm(pl)}</div><button class="xb" data-c="${p.id}">✕</button></div>`}
   for(const o of S.pend)h+=`<div class="pr"><div><b>${o.sym}, <span class="mt">${T(o.type)} ${o.lots}</span></b><small>${o.px}</small></div><button class="xb" data-p="${o.id}">✕</button></div>`;
   if(!S.pos.length&&!S.pend.length)h+=`<p class="mt" style="padding:14px">${T("nopos")}</p>`}
  else{h=`<div class="ph"><b>${T("hist")}</b></div>`;
