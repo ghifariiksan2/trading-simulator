@@ -340,9 +340,11 @@ function draw(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||
   cx.beginPath();cx.moveTo(xx,y(b.h));cx.lineTo(xx,y(b.l));cx.stroke();const w=Math.max(1,bw*.7),t=y(Math.max(b.o,b.c)),h=Math.max(1,Math.abs(y(b.o)-y(b.c)));cx.fillRect(xx-w/2,t,w,h)}
  drawObjs(FS);
  const tag=(p,txt,col,fg,y0)=>{const yy=y0!==undefined?y0:y(p);if(yy<-5||yy>PH+5)return;cx.fillStyle=col;cx.fillRect(PW,yy-FS/2-3,PR,FS+6);cx.fillStyle=fg||"#fff";cx.textAlign="left";cx.fillText(txt,PW+4,yy)};
+ const cdTxt=()=>{const mm=M[S.sym];if(!mm)return"";const sec=TFS[S.tf],cl=mm.mode==="live"?nowS()+mm.toff:(mm.clock||nowS()),r=Math.max(0,Math.ceil(sec-(cl%sec))),h=Math.floor(r/3600),mi=Math.floor(r%3600/60),se=r%60,p2=v=>String(v).padStart(2,"0");return h?h+":"+p2(mi)+":"+p2(se):p2(mi)+":"+p2(se)};
+ const tag2=(p,txt,col,sub,y0)=>{const yy=y0!==undefined?y0:y(p);if(yy<-5||yy>PH+5)return;const hh=FS*2+8;cx.fillStyle=col;cx.fillRect(PW,yy-FS/2-3,PR,hh);cx.fillStyle="#fff";cx.textAlign="left";cx.fillText(txt,PW+4,yy);cx.fillText(sub,PW+4,yy+FS+2)};
  const line=(p,col,dash,lab)=>{const yy=y(p);if(yy<0||yy>PH)return;cx.strokeStyle=col;cx.setLineDash(dash);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(PW,yy);cx.stroke();cx.setLineDash([]);
   if(lab){cx.fillStyle=col;cx.textAlign="left";cx.fillText(lab,6,yy-8)}};
- if(MT){line(q.bid,"#a0a0a0",[]);tag(q.bid,q.bid.toFixed(i.dg),"#26a69a")}else{line(q.bid,"#f6465d88",[3,3]);line(q.ask,"#3b82f688",[3,3]);{const ya=y(q.ask),yb=y(q.bid);tag(q.ask,q.ask.toFixed(i.dg),"#3b82f6",null,yb-ya<FS+6?yb-(FS+6):ya);tag(q.bid,q.bid.toFixed(i.dg),"#f6465d")}}
+ if(MT){line(q.bid,"#a0a0a0",[]);tag2(q.bid,q.bid.toFixed(i.dg),"#26a69a",cdTxt())}else{line(q.bid,"#f6465d88",[3,3]);line(q.ask,"#3b82f688",[3,3]);{const ya=y(q.ask),yb=y(q.bid);tag(q.ask,q.ask.toFixed(i.dg),"#3b82f6",null,yb-ya<FS+6?yb-(FS+6):ya);tag2(q.bid,q.bid.toFixed(i.dg),"#f6465d",cdTxt())}}
  for(const p of S.pos)if(p.sym===S.sym){const pl=plOf(p,cpOf(p));line(p.open,"#f0b90b",[],(p.dir>0?"BUY ":"SELL ")+p.lots+"  "+(pl>=0?"+":"")+fm(pl));
   if(p.sl)line(p.sl,"#f6465d",[6,4],"SL");if(p.tp)line(p.tp,"#2ebd85",[6,4],"TP")}
  for(const o of S.pend)if(o.sym===S.sym)line(o.px,"#9aa4b5",[2,4],T(o.type)+" "+o.lots);
